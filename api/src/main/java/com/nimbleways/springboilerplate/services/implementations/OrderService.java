@@ -14,7 +14,9 @@ import com.nimbleways.springboilerplate.services.exceptions.OrderNotFoundExcepti
 import com.nimbleways.springboilerplate.services.implementations.product.ProductOrderHandlerRegistry;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrderService {
@@ -26,14 +28,18 @@ public class OrderService {
 
     @Transactional
     public Order processOrder(Long orderId) {
+        log.info("Processing order {}", orderId);
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
         LocalDate orderDate = LocalDate.now(clock);
+        log.debug("Order {} contains {} product(s), processed on {}", orderId, order.getItems().size(), orderDate);
 
         for (Product product : order.getItems()) {
+            log.debug("Handling product {} of type {}", product.getId(), product.getType());
             productOrderHandlers.forType(product.getType()).handle(product, orderDate);
             productRepository.save(product);
         }
+        log.info("Order {} processed", orderId);
         return order;
     }
 }

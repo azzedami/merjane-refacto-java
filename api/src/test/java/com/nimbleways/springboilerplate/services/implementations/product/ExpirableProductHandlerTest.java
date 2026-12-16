@@ -17,7 +17,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.entities.ProductType;
 import com.nimbleways.springboilerplate.services.implementations.NotificationService;
+import com.nimbleways.springboilerplate.utils.StaticLogbackAppender;
 import com.nimbleways.springboilerplate.utils.Annotations.UnitTest;
+
+import ch.qos.logback.classic.Level;
 
 @UnitTest
 @ExtendWith(MockitoExtension.class)
@@ -79,5 +82,17 @@ class ExpirableProductHandlerTest {
         assertThat(product.getAvailable()).isZero();
         verify(notificationService).sendExpirationNotification("Butter", expiryDate);
         verifyNoMoreInteractions(notificationService);
+    }
+
+    @Test
+    void logsAWarningWhenProductBecomesUnavailable() {
+        StaticLogbackAppender.clearEvents();
+
+        handler.handle(expirableProduct("Milk", 6, 90, TODAY.minusDays(2)), TODAY);
+
+        assertThat(StaticLogbackAppender.getEvents()).anySatisfy(event -> {
+            assertThat(event.getLevel()).isEqualTo(Level.WARN);
+            assertThat(event.getFormattedMessage()).contains("Milk");
+        });
     }
 }

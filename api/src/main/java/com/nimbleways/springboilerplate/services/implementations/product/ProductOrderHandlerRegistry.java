@@ -8,10 +8,13 @@ import org.springframework.stereotype.Component;
 
 import com.nimbleways.springboilerplate.entities.ProductType;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * Finds the {@link ProductOrderHandler} for a product type.
  * Supporting a new product type only requires adding a new handler bean.
  */
+@Slf4j
 @Component
 public class ProductOrderHandlerRegistry {
 
@@ -29,6 +32,7 @@ public class ProductOrderHandlerRegistry {
     public ProductOrderHandler forType(ProductType type) {
         ProductOrderHandler handler = handlersByType.get(type);
         if (handler == null) {
+            log.error("No handler registered for product type {}", type);
             throw new IllegalStateException("No handler registered for product type " + type);
         }
         return handler;
